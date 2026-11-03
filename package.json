@@ -1,0 +1,20 @@
+{
+  "name": "@octavi42/orchestra",
+  "version": "0.1.0",
+  "description": "Save your AI agent setup to your own repo and restore it on any machine.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "orchestra": "cli/bin/orchestra.js" },
+  "files": ["cli/bin", "cli/dist"],
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "build": "tsc -p cli/tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc -p cli/tsconfig.json",
+    "test": "npm run build && node --test 'cli/tests/*.spec.ts'"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -89,3 +89,19 @@ claude plugin test .
 ## License
 
 MIT
+
+## Setup sync
+
+Save your Claude Code configuration and own scripts in a private setup repo, then restore them on another machine. Requires Node.js 22.5 or later and Git.
+
+```sh
+npm i -g github:octavi42/orchestra
+orchestra init --repo ~/agent-setup
+orchestra install <git-url-or-path> --machine laptop
+orchestra doctor
+```
+
+Edit `orchestra.json` to choose captured entries, exclude files, and add readiness checks. `doctor --json` produces a machine-readable report. `sync` is reserved for v2; re-run `init` to capture changes.
+
+Capture excludes state and credentials, redacts secret environment keys, refuses secret-bearing text (list reviewed false positives under `allow` in `orchestra.json`), and skips symlinks.
+Install backs up conflicts, preserves local-only settings and secrets, and never runs manifest commands; run `doctor` explicitly for probes.
