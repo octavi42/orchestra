@@ -86,22 +86,60 @@ claude plugin validate .
 claude plugin test .
 ```
 
-## License
-
-MIT
-
 ## Setup sync
 
-Save your Claude Code configuration and own scripts in a private setup repo, then restore them on another machine. Requires Node.js 22.5 or later and Git.
+Save your Claude Code configuration and scripts in a private Git repository, then restore them on a second Mac. Install the CLI on both Macs with Node.js 22.5 or later and Git available.
 
 ```sh
 npm i -g github:octavi42/orchestra
+```
+
+### On the first Mac
+
+Create an empty **private** repository named `agent-setup`. Replace `YOUR-USERNAME` in both examples with your GitHub username. Make sure both Macs have SSH access to the repository.
+
+Capture your setup in a new directory and review what Git will store.
+
+```sh
 orchestra init --repo ~/agent-setup
-orchestra install <git-url-or-path> --machine laptop
+cd ~/agent-setup
+git add -A
+git diff --cached
+```
+
+Check the diff for credentials and machine-specific files. To exclude a file, edit `orchestra.json`, then repeat the capture and review steps. Once the diff looks right, push the snapshot.
+
+```sh
+git commit -m "Save agent setup"
+git branch -M main
+git remote add origin git@github.com:YOUR-USERNAME/agent-setup.git
+git push -u origin main
+```
+
+### On the second Mac
+
+`install` clones the repository into `~/.orchestra/setup` and backs up conflicting files under `~/.orchestra/backups/`. Run `doctor` to see which tools, logins or secrets you need to set up locally.
+
+```sh
+orchestra install git@github.com:YOUR-USERNAME/agent-setup.git --machine laptop
 orchestra doctor
 ```
 
-Edit `orchestra.json` to choose captured entries, exclude files, and add readiness checks. `doctor --json` produces a machine-readable report. `sync` is reserved for v2; re-run `init` to capture changes.
+### Transfer later changes
+
+On the first Mac, repeat the capture and review steps, then commit the changes and run `git push`. On the second Mac, update the existing clone and install from its local path.
+
+```sh
+git -C ~/.orchestra/setup pull --ff-only
+orchestra install ~/.orchestra/setup
+orchestra doctor
+```
+
+Edit `orchestra.json` to choose captured entries, exclude files, and add readiness checks. `orchestra doctor --json` produces a machine-readable report. `sync` is reserved for v2.
 
 Capture excludes state and credentials, redacts secret environment keys, refuses secret-bearing text (list reviewed false positives under `allow` in `orchestra.json`), and skips symlinks.
 Install backs up conflicts, preserves local-only settings and secrets, and never runs manifest commands; run `doctor` explicitly for probes.
+
+## License
+
+MIT
